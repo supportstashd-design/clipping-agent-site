@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TikTok Sign-in</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Home</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
+<h1>TikTok sign-in</h1>
+<p id="msg">Passing the sign-in back to the Clipping Agent on this computer&hellip;</p>
+<p class="muted">The agent must be waiting (it runs <code>clipper auth tiktok</code>). If this page does not move on,
+copy the address from the address bar and paste it into the agent's window.</p>
+</main>
+<script>
+  // TikTok sends the owner here after "Authorize". The one-time code is handed straight to the agent's
+  // local listener; it is useless without the app's secret, which never leaves the owner's computer.
+  (function () {
+    var q = window.location.search;
+    var p = new URLSearchParams(q);
+    if (p.get("error")) {
+      document.getElementById("msg").textContent = "TikTok did not sign in: " + (p.get("error_description") || p.get("error"));
+      return;
+    }
+    if (!p.get("code")) {
+      document.getElementById("msg").textContent = "Nothing to pass on: this page is only used during TikTok sign-in.";
+      return;
+    }
+    setTimeout(function () { window.location.replace("http://127.0.0.1:8765/tiktok" + q); }, 600);
+  })();
+</script>
+</body>
+</html>
